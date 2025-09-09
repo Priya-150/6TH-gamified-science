@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Adventures</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-odia {
+            font-family: 'Noto Sans Oriya', sans-serif;
+        }
+        .font-hindi {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+        .topic-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .game-modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .game-modal {
+            animation: slide-up 0.3s ease-out;
+        }
+        @keyframes slide-up {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        /* Custom styles for the circuit builder game */
+        .circuit-part {
+            border: 2px dashed #9ca3af; /* gray-400 */
+            width: 60px;
+            height: 60px;
+        }
+        .lit-bulb {
+            filter: drop-shadow(0 0 10px #fef08a); /* yellow-200 */
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 flex items-center justify-center min-h-screen">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto p-4 md:p-6 bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-white/50">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6">
+            <div class="flex items-center space-x-3">
+                 <svg class="w-8 h-8 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+                <h1 id="main-title" class="text-2xl md:text-3xl font-bold text-gray-800">Science Adventures</h1>
+            </div>
+            <div class="flex space-x-1 p-1 bg-gray-200 rounded-full">
+                <button onclick="setLanguage('en')" class="lang-btn en active px-4 py-1.5 text-sm font-semibold rounded-full bg-white text-blue-600 shadow">English</button>
+                <button onclick="setLanguage('od')" class="lang-btn od font-odia px-4 py-1.5 text-sm font-semibold rounded-full text-gray-600">ଓଡ଼ିଆ</button>
+                <button onclick="setLanguage('hi')" class="lang-btn hi font-hindi px-4 py-1.5 text-sm font-semibold rounded-full text-gray-600">हिन्दी</button>
+            </div>
+        </header>
+
+        <!-- Main Menu -->
+        <main id="main-menu">
+            <div id="topic-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                <!-- Topics will be injected here -->
+            </div>
+        </main>
+
+        <!-- Game Menu -->
+        <section id="game-menu" class="hidden">
+            <button onclick="showMainMenu()" class="flex items-center space-x-2 text-blue-600 hover:text-blue-800 font-semibold mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+                <span id="back-button-text">Back to Topics</span>
+            </button>
+            <h2 id="game-menu-title" class="text-2xl font-bold text-gray-700 mb-4"></h2>
+            <div id="game-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Games will be injected here -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Game Modal -->
+    <div id="game-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 game-modal-backdrop">
+        <div class="game-modal bg-white w-full max-w-md p-6 rounded-2xl shadow-xl relative">
+            <button onclick="closeGameModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div id="game-content">
+                <!-- Game content will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const content = {
+            en: {
+                title: "Science Adventures",
+                backButton: "Back to Topics",
+                topics: [
+                    { 
+                        id: "food",
+                        name: "Components of Food", 
+                        description: "Learn about nutrients, vitamins, and a balanced diet.",
+                        colors: "from-green-400 to-blue-500"
+                    },
+                    { 
+                        id: "electricity",
+                        name: "Electricity and Circuits", 
+                        description: "Explore circuits, conductors, and insulators.",
+                        colors: "from-yellow-400 to-orange-500"
+                    },
+                ],
+                games: {
+                    food: [
+                        { id: "foodGame1", name: "Nutrient Ninjas", description: "Match the food to its nutrient." },
+                        { id: "foodGame2", name: "Deficiency Detective", description: "Identify diseases caused by deficiencies." },
+                    ],
+                    electricity: [
+                        { id: "elecGame1", name: "Circuit Builder", description: "Complete the circuit to light the bulb." },
+                        { id: "elecGame2", name: "Conductor or Insulator?", description: "Classify different materials." },
+                    ],
+                },
+                gameContent: {
+                    foodGame1: {
+                        title: "Nutrient Ninjas",
+                        instruction: "Match the food with its main nutrient.",
+                        pairs: [
+                            { item: "Potato", match: "Carbohydrate" },
+                            { item: "Egg", match: "Protein" },
+                            { item: "Butter", match: "Fat" },
+                            { item: "Orange", match: "Vitamin C" }
+                        ],
+                        feedback: { correct: "Correct Match!", complete: "Well done, all matched!" }
+                    },
+                    foodGame2: {
+                        title: "Deficiency Detective",
+                        questions: [
+                            { q: "Lack of Vitamin C causes:", o: ["Scurvy", "Rickets", "Goitre"], a: "Scurvy" },
+                            { q: "Goitre is caused by the deficiency of:", o: ["Iron", "Iodine", "Calcium"], a: "Iodine" },
+                            { q: "Rickets, a bone disease, is caused by lack of:", o: ["Vitamin A", "Vitamin B", "Vitamin D"], a: "Vitamin D" },
+                        ],
+                        feedback: { correct: "Correct!", incorrect: "Not quite." }
+                    },
+                    elecGame1: {
+                        title: "Circuit Builder",
+                        instruction: "Which object completes the circuit to light the bulb?",
+                        options: [
+                            { name: "Rubber Eraser", correct: false, type: "Insulator" },
+                            { name: "Iron Key", correct: true, type: "Conductor" },
+                            { name: "Plastic Pen", correct: false, type: "Insulator" }
+                        ],
+                        feedback: { correct: "Yes! A conductor completes the circuit.", incorrect: "That's an insulator. It won't work."}
+                    },
+                    elecGame2: {
+                        title: "Conductor or Insulator?",
+                        items: [
+                            { name: "Copper Wire", type: "Conductor" },
+                            { name: "Wooden Stick", type: "Insulator" },
+                            { name: "Silver Coin", type: "Conductor" },
+                            { name: "Glass", type: "Insulator" }
+                        ],
+                        instruction: "Is this a conductor or an insulator?",
+                        buttons: ["Conductor", "Insulator"],
+                        feedback: { correct: "Correct!", incorrect: "Incorrect!" }
+                    }
+                }
+            },
+            od: {
+                title: "ବିଜ୍ଞାନ ଆଡଭେଞ୍ଚର୍ସ",
+                backButton: "ବିଷୟକୁ ଫେରନ୍ତୁ",
+                topics: [
+                    { 
+                        id: "food",
+                        name: "ଖାଦ୍ୟର ଉପାଦାନ", 
+                        description: "ପୋଷକ, ଭିଟାମିନ୍ ଓ ସୁଷମ ଖାଦ୍ୟ ବିଷୟରେ ଜାଣନ୍ତୁ।",
+                        colors: "from-green-400 to-blue-500"
+                    },
+                    { 
+                        id: "electricity",
+                        name: "ବିଦ୍ୟୁତ୍ ଓ ପରିପଥ", 
+                        description: "ପରିପଥ, ସୁପରିବାହୀ ଓ କୁପରିବାହୀ ବିଷୟରେ ଜାଣନ୍ତୁ।",
+                        colors: "from-yellow-400 to-orange-500"
+                    },
+                ],
+                games: {
+                    food: [
+                        { id: "foodGame1", name: "ପୋଷକ ନିଞ୍ଜା", description: "ଖାଦ୍ୟକୁ ତାର ପୋଷକ ସହ ମିଶାନ୍ତୁ।" },
+                        { id: "foodGame2", name: "ଅଭାବ ଜନିତ ରୋଗ", description: "ଅଭାବ ଜନିତ ରୋଗ ଚିହ୍ନଟ କରନ୍ତୁ।" },
+                    ],
+                    electricity: [
+                        { id: "elecGame1", name: "ପରିପଥ ନିର୍ମାଣକାରୀ", description: "ବଲ୍ବ ଜଳାଇବା ପାଇଁ ପରିପଥ ସମ୍ପୂର୍ଣ୍ଣ କରନ୍ତୁ।" },
+                        { id: "elecGame2", name: "ସୁପରିବାହୀ ନା କୁପରିବାହୀ?", description: "ବିଭିନ୍ନ ପଦାର୍ଥକୁ ବର୍ଗୀକରଣ କରନ୍ତୁ।" },
+                    ],
+                },
+                 gameContent: {
+                    foodGame1: {
+                        title: "ପୋଷକ ନିଞ୍ଜା",
+                        instruction: "ଖାଦ୍ୟକୁ ଏହାର ମୁଖ୍ୟ ପୋଷକ ସହିତ ମେଳ କରନ୍ତୁ।",
+                        pairs: [
+                            { item: "ଆଳୁ", match: "ଶ୍ଵେତସାର" },
+                            { item: "ଅଣ୍ଡା", match: "ପୁଷ୍ଟିସାର" },
+                            { item: "ଲହୁଣୀ", match: "ସ୍ନେହସାର" },
+                            { item: "କମଳା", match: "ଭିଟାମିନ୍ ସି" }
+                        ],
+                        feedback: { correct: "ଠିକ୍ ମେଳ!", complete: "ବହୁତ ବଢିଆ, ସବୁ ମେଳ ହୋଇଗଲା!" }
+                    },
+                    foodGame2: {
+                        title: "ଅଭାବ ଜନିତ ରୋଗ",
+                        questions: [
+                            { q: "ଭିଟାମିନ୍ ସି ଅଭାବରେ କେଉଁ ରୋଗ ହୁଏ?", o: ["ସ୍କର୍ଭି", "ରିକେଟ୍ସ", "ଗଳଗଣ୍ଡ"], a: "ସ୍କର୍ଭି" },
+                            { q: "କାହାର ଅଭାବରେ ଗଳଗଣ୍ଡ ରୋଗ ହୁଏ?", o: ["ଲୌହ", "ଆୟୋଡିନ୍", "କ୍ୟାଲସିୟମ୍"], a: "ଆୟୋଡିନ୍" },
+                            { q: "ରିକେଟ୍ସ, ଏକ ହାଡ ରୋଗ, କାହାର ଅଭାବରେ ହୁଏ?", o: ["ଭିଟାମିନ୍ ଏ", "ଭିଟାମିନ୍ ବି", "ଭିଟାମିନ୍ ଡି"], a: "ଭିଟାମିନ୍ ଡି" },
+                        ],
+                        feedback: { correct: "ଠିକ୍!", incorrect: "ଭୁଲ୍।" }
+                    },
+                    elecGame1: {
+                        title: "ପରିପଥ ନିର୍ମାଣକାରୀ",
+                        instruction: "ବଲ୍ବ ଜଳାଇବା ପାଇଁ କେଉଁ ବସ୍ତୁଟି ପରିପଥକୁ ସମ୍ପୂର୍ଣ୍ଣ କରେ?",
+                        options: [
+                            { name: "ରବର ଲିଭା", correct: false, type: "କୁପରିବାହୀ" },
+                            { name: "ଲୁହା ଚାବି", correct: true, type: "ସୁପରିବାହୀ" },
+                            { name: "ପ୍ଲାଷ୍ଟିକ୍ କଲମ", correct: false, type: "କୁପରିବାହୀ" }
+                        ],
+                        feedback: { correct: "ହଁ! ଏକ ସୁପରିବାହୀ ପରିପଥକୁ ସମ୍ପୂର୍ଣ୍ଣ କରେ।", incorrect: "ଏହା ଏକ କୁପରିବାହୀ। ଏହା କାମ କରିବ ନାହିଁ।" }
+                    },
+                    elecGame2: {
+                        title: "ସୁପରିବାହୀ ନା କୁପରିବାହୀ?",
+                        items: [
+                            { name: "ତମ୍ବା ତାର", type: "ସୁପରିବାହୀ" },
+                            { name: "କାଠ ବାଡ଼ି", type: "କୁପରିବାହୀ" },
+                            { name: "ରୂପା ମୁଦ୍ରା", type: "ସୁପରିବାହୀ" },
+                            { name: "କାଚ", type: "କୁପରିବାହୀ" }
+                        ],
+                        instruction: "ଏହା ସୁପରିବାହୀ ନା କୁପରିବାହୀ?",
+                        buttons: ["ସୁପରିବାହୀ", "କୁପରିବାହୀ"],
+                        feedback: { correct: "ଠିକ୍!", incorrect: "ଭୁଲ୍!" }
+                    }
+                }
+            },
+            hi: {
+                title: "विज्ञान एडवेंचर्स",
+                backButton: "विषयों पर वापस जाएं",
+                topics: [
+                    { 
+                        id: "food",
+                        name: "भोजन के घटक", 
+                        description: "पोषक तत्वों, विटामिन और संतुलित आहार के बारे में जानें।",
+                        colors: "from-green-400 to-blue-500"
+                    },
+                    { 
+                        id: "electricity",
+                        name: "विद्युत् तथा परिपथ", 
+                        description: "परिपथ, सुचालक और कुचालक का अन्वेषण करें।",
+                        colors: "from-yellow-400 to-orange-500"
+                    },
+                ],
+                games: {
+                    food: [
+                        { id: "foodGame1", name: "पोषक निंजा", description: "भोजन को उसके पोषक तत्व से मिलाएं।" },
+                        { id: "foodGame2", name: "कमी से होने वाले रोग", description: "कमी से होने वाले रोगों को पहचानें।" },
+                    ],
+                    electricity: [
+                        { id: "elecGame1", name: "परिपथ निर्माता", description: "बल्ब जलाने के लिए परिपथ पूरा करें।" },
+                        { id: "elecGame2", name: "सुचालक या कुचालक?", description: "विभिन्न सामग्रियों का वर्गीकरण करें।" },
+                    ],
+                },
+                 gameContent: {
+                    foodGame1: {
+                        title: "पोषक निंजा",
+                        instruction: "भोजन को उसके मुख्य पोषक तत्व से मिलाएं।",
+                        pairs: [
+                            { item: "आलू", match: "कार्बोहाइड्रेट" },
+                            { item: "अंडा", match: "प्रोटीन" },
+                            { item: "मक्खन", match: "वसा" },
+                            { item: "संतरा", match: "विटामिन सी" }
+                        ],
+                        feedback: { correct: "सही मिलान!", complete: "बहुत अच्छा, सभी का मिलान हो गया!" }
+                    },
+                    foodGame2: {
+                        title: "कमी से होने वाले रोग",
+                        questions: [
+                            { q: "विटामिन सी की कमी से होता है:", o: ["स्कर्वी", "रिकेट्स", "घेंघा"], a: "स्कर्वी" },
+                            { q: "घेंघा रोग किसकी कमी से होता है:", o: ["आयरन", "आयोडीन", "कैल्शियम"], a: "आयोडीन" },
+                            { q: "रिकेट्स, हड्डियों का रोग, किसकी कमी से होता है:", o: ["विटामिन ए", "विटामिन बी", "विटामिन डी"], a: "विटामिन डी" },
+                        ],
+                        feedback: { correct: "सही!", incorrect: "गलत।" }
+                    },
+                    elecGame1: {
+                        title: "परिपथ निर्माता",
+                        instruction: "बल्ब जलाने के लिए कौन सी वस्तु परिपथ को पूरा करती है?",
+                        options: [
+                            { name: "रबर", correct: false, type: "कुचालक" },
+                            { name: "लोहे की चाबी", correct: true, type: "सुचालक" },
+                            { name: "प्लास्टिक पेन", correct: false, type: "कुचालक" }
+                        ],
+                        feedback: { correct: "हाँ! एक सुचालक परिपथ को पूरा करता है।", incorrect: "यह एक कुचालक है। यह काम नहीं करेगा।" }
+                    },
+                    elecGame2: {
+                        title: "सुचालक या कुचालक?",
+                        items: [
+                            { name: "तांबे का तार", type: "सुचालक" },
+                            { name: "लकड़ी की छड़ी", type: "कुचालक" },
+                            { name: "चांदी का सिक्का", type: "सुचालक" },
+                            { name: "कांच", type: "कुचालक" }
+                        ],
+                        instruction: "क्या यह सुचालक है या कुचालक?",
+                        buttons: ["सुचालक", "कुचालक"],
+                        feedback: { correct: "सही!", incorrect: "गलत!" }
+                    }
+                }
+            }
+        };
+
+        let currentLanguage = 'en';
+        let currentTopic = null;
+
+        const mainMenu = document.getElementById('main-menu');
+        const gameMenu = document.getElementById('game-menu');
+        const topicGrid = document.getElementById('topic-grid');
+        const gameGrid = document.getElementById('game-grid');
+        const gameModal = document.getElementById('game-modal');
+        const gameContentEl = document.getElementById('game-content');
+        
+        // --- Language and Rendering Functions ---
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.documentElement.lang = lang;
+            
+            // Update button styles
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-white', 'text-blue-600', 'shadow');
+                btn.classList.add('text-gray-600');
+            });
+            const activeBtn = document.querySelector(`.lang-btn.${lang}`);
+            activeBtn.classList.add('active', 'bg-white', 'text-blue-600', 'shadow');
+            activeBtn.classList.remove('text-gray-600');
+            
+            renderTopics();
+            updateStaticText();
+
+            // If in game menu, re-render it
+            if (currentTopic) {
+                renderGames(currentTopic);
+            }
+        }
+
+        function updateStaticText() {
+            const langContent = content[currentLanguage];
+            document.getElementById('main-title').textContent = langContent.title;
+            document.getElementById('main-title').className = `text-2xl md:text-3xl font-bold text-gray-800 ${getFontClass()}`;
+            document.getElementById('back-button-text').textContent = langContent.backButton;
+        }
+
+        function getFontClass() {
+            if (currentLanguage === 'od') return 'font-odia';
+            if (currentLanguage === 'hi') return 'font-hindi';
+            return '';
+        }
+
+        function renderTopics() {
+            topicGrid.innerHTML = '';
+            const langContent = content[currentLanguage];
+            langContent.topics.forEach(topic => {
+                const topicCard = document.createElement('div');
+                topicCard.className = `topic-card p-6 rounded-xl text-white bg-gradient-to-br ${topic.colors} cursor-pointer`;
+                topicCard.onclick = () => showGameMenu(topic.id);
+                topicCard.innerHTML = `
+                    <h3 class="text-xl font-bold mb-2 ${getFontClass()}">${topic.name}</h3>
+                    <p class="text-sm opacity-90 ${getFontClass()}">${topic.description}</p>
+                `;
+                topicGrid.appendChild(topicCard);
+            });
+        }
+        
+        function renderGames(topicId) {
+            gameGrid.innerHTML = '';
+            const langContent = content[currentLanguage];
+            const topic = langContent.topics.find(t => t.id === topicId);
+            document.getElementById('game-menu-title').textContent = topic.name;
+            document.getElementById('game-menu-title').className = `text-2xl font-bold text-gray-700 mb-4 ${getFontClass()}`;
+
+            const games = langContent.games[topicId];
+            games.forEach(game => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'topic-card p-5 rounded-lg bg-gray-100 border border-gray-200 cursor-pointer';
+                gameCard.onclick = () => openGameModal(game.id);
+                gameCard.innerHTML = `
+                    <h4 class="text-lg font-semibold text-gray-800 ${getFontClass()}">${game.name}</h4>
+                    <p class="text-sm text-gray-500 ${getFontClass()}">${game.description}</p>
+                `;
+                gameGrid.appendChild(gameCard);
+            });
+        }
+
+        // --- UI Navigation ---
+
+        function showMainMenu() {
+            currentTopic = null;
+            mainMenu.classList.remove('hidden');
+            gameMenu.classList.add('hidden');
+        }
+
+        function showGameMenu(topicId) {
+            currentTopic = topicId;
+            mainMenu.classList.add('hidden');
+            gameMenu.classList.remove('hidden');
+            renderGames(topicId);
+        }
+
+        function openGameModal(gameId) {
+            gameModal.classList.remove('hidden');
+            // This is where you would call a function to render the specific game
+            switch(gameId) {
+                case 'foodGame1': renderFoodGame1(); break;
+                case 'foodGame2': renderFoodGame2(); break;
+                case 'elecGame1': renderElecGame1(); break;
+                case 'elecGame2': renderElecGame2(); break;
+            }
+        }
+
+        function closeGameModal() {
+            gameModal.classList.add('hidden');
+            gameContentEl.innerHTML = ''; // Clear content
+        }
+
+        // --- Game Rendering and Logic ---
+
+        function renderFoodGame1() {
+            const gameData = content[currentLanguage].gameContent.foodGame1;
+            let items = [...gameData.pairs];
+            let matches = [...gameData.pairs].map(p => p.match).sort(() => 0.5 - Math.random());
+            let selectedItem = null;
+            let matchedCount = 0;
+
+            function updateGameHTML() {
+                let itemsHTML = items.map((item, index) => 
+                    `<button data-item="${item.item}" class="item-btn w-full text-left p-3 rounded-lg border-2 border-gray-300 ${item.matched ? 'bg-green-100 border-green-400' : 'bg-white hover:border-blue-400'}">${item.item}</button>`
+                ).join('');
+                let matchesHTML = matches.map(match => 
+                    `<button data-match="${match}" class="match-btn w-full text-left p-3 rounded-lg border-2 border-gray-300 ${items.find(i => i.match === match && i.matched) ? 'bg-green-100 border-green-400' : 'bg-white hover:border-blue-400'}">${match}</button>`
+                ).join('');
+
+                gameContentEl.innerHTML = `
+                    <h3 class="text-xl font-bold mb-1 ${getFontClass()}">${gameData.title}</h3>
+                    <p class="text-gray-600 mb-4 ${getFontClass()}">${gameData.instruction}</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-3">${itemsHTML}</div>
+                        <div class="space-y-3">${matchesHTML}</div>
+                    </div>
+                    <p id="feedback" class="text-center mt-4 font-semibold"></p>
+                `;
+            }
+
+            function handleInteraction() {
+                gameContentEl.querySelectorAll('.item-btn').forEach(btn => btn.onclick = (e) => {
+                    if (e.target.parentElement.classList.contains('bg-green-100')) return;
+                    selectedItem = e.target.dataset.item;
+                    document.querySelectorAll('.item-btn').forEach(b => b.classList.remove('border-blue-500', 'ring-2', 'ring-blue-300'));
+                    e.target.classList.add('border-blue-500', 'ring-2', 'ring-blue-300');
+                });
+
+                gameContentEl.querySelectorAll('.match-btn').forEach(btn => btn.onclick = (e) => {
+                    if (!selectedItem || e.target.parentElement.classList.contains('bg-green-100')) return;
+                    const selectedMatch = e.target.dataset.match;
+                    const correctMatch = gameData.pairs.find(p => p.item === selectedItem).match;
+                    const feedbackEl = document.getElementById('feedback');
+                    
+                    if (selectedMatch === correctMatch) {
+                        items.find(i => i.item === selectedItem).matched = true;
+                        matchedCount++;
+                        feedbackEl.textContent = gameData.feedback.correct;
+                        feedbackEl.className = 'text-center mt-4 font-semibold text-green-600';
+                        if (matchedCount === items.length) {
+                             setTimeout(() => {
+                                feedbackEl.textContent = gameData.feedback.complete;
+                            }, 500);
+                        }
+                    } else {
+                        feedbackEl.textContent = 'Try again!';
+                        feedbackEl.className = 'text-center mt-4 font-semibold text-red-600';
+                    }
+                    selectedItem = null;
+                    updateGameHTML();
+                    handleInteraction(); // Re-attach listeners
+                });
+            }
+            updateGameHTML();
+            handleInteraction();
+        }
+
+        function renderFoodGame2() {
+            const gameData = content[currentLanguage].gameContent.foodGame2;
+            let currentQ = 0;
+
+            function renderQuestion() {
+                const qData = gameData.questions[currentQ];
+                let optionsHTML = qData.o.map(opt => 
+                    `<button class="option-btn w-full text-left p-3 rounded-lg border-2 bg-white border-gray-300 hover:border-blue-400">${opt}</button>`
+                ).join('');
+                
+                gameContentEl.innerHTML = `
+                    <h3 class="text-xl font-bold mb-2 ${getFontClass()}">${gameData.title}</h3>
+                    <p class="text-gray-800 mb-4 text-lg ${getFontClass()}">${qData.q}</p>
+                    <div class="space-y-3">${optionsHTML}</div>
+                    <div id="feedback-container" class="mt-4 text-center"></div>
+                    <button id="next-btn" class="hidden w-full mt-4 p-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600">Next</button>
+                `;
+                
+                gameContentEl.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.onclick = (e) => {
+                        const selectedAnswer = e.target.textContent;
+                        const correctAnswer = qData.a;
+                        const feedbackContainer = document.getElementById('feedback-container');
+                        
+                        // Disable buttons
+                        gameContentEl.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+                        
+                        if (selectedAnswer === correctAnswer) {
+                            e.target.classList.add('bg-green-100', 'border-green-500');
+                            feedbackContainer.innerHTML = `<p class="font-semibold text-green-600">${gameData.feedback.correct}</p>`;
+                        } else {
+                            e.target.classList.add('bg-red-100', 'border-red-500');
+                             feedbackContainer.innerHTML = `<p class="font-semibold text-red-600">${gameData.feedback.incorrect}</p>`;
+                            // Highlight correct answer
+                            gameContentEl.querySelectorAll('.option-btn').forEach(b => {
+                                if (b.textContent === correctAnswer) {
+                                    b.classList.add('bg-green-100', 'border-green-500');
+                                }
+                            });
+                        }
+
+                        if (currentQ < gameData.questions.length - 1) {
+                            document.getElementById('next-btn').classList.remove('hidden');
+                        } else {
+                            feedbackContainer.innerHTML += `<p class="mt-2">Game Over!</p>`;
+                        }
+                    };
+                });
+                
+                document.getElementById('next-btn').onclick = () => {
+                    currentQ++;
+                    renderQuestion();
+                };
+            }
+            renderQuestion();
+        }
+
+        function renderElecGame1() {
+            const gameData = content[currentLanguage].gameContent.elecGame1;
+            gameContentEl.innerHTML = `
+                <h3 class="text-xl font-bold mb-2 ${getFontClass()}">${gameData.title}</h3>
+                <p class="text-gray-600 mb-4 text-center ${getFontClass()}">${gameData.instruction}</p>
+                <div class="flex flex-col items-center justify-center space-y-4">
+                    <!-- Circuit diagram -->
+                    <div class="relative w-64 h-48">
+                        <!-- Battery -->
+                        <div class="absolute top-1/2 -translate-y-1/2 left-0 w-8 h-12 bg-gray-200 border-2 border-gray-500 rounded flex flex-col justify-center items-center">
+                            <div class="w-4 h-0.5 bg-gray-600"></div><div class="text-xl font-mono text-gray-600 -mt-2">+</div>
+                        </div>
+                        <!-- Wires and Bulb -->
+                        <div class="absolute left-8 top-[calc(50%-1px)] w-16 h-0.5 bg-gray-700"></div>
+                        <div class="absolute left-[88px] top-4 w-0.5 h-[calc(50%-16px)] bg-gray-700"></div>
+                        <div class="absolute right-8 top-[calc(50%-1px)] w-16 h-0.5 bg-gray-700"></div>
+                        <div class="absolute right-[88px] top-4 w-0.5 h-[calc(50%-16px)] bg-gray-700"></div>
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full border-2 border-gray-500 flex items-center justify-center">
+                           <svg id="bulb-icon" class="w-6 h-6 text-yellow-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.707.707M12 21V19"></path></svg>
+                        </div>
+                         <!-- The gap -->
+                        <div class="absolute left-[88px] top-4 w-[64px] h-0.5 bg-gray-100"></div>
+                        <div class="absolute left-1/2 -translate-x-1/2 top-2 circuit-part flex items-center justify-center text-2xl text-gray-400">?</div>
+                    </div>
+                    <!-- Options -->
+                    <div id="elec-options" class="flex space-x-4">
+                        ${gameData.options.map(opt => `<button data-correct="${opt.correct}" class="elec-option-btn p-3 bg-gray-100 border-2 rounded-lg hover:border-blue-400">${opt.name}</button>`).join('')}
+                    </div>
+                    <p id="feedback" class="h-6 text-center mt-2 font-semibold"></p>
+                </div>
+            `;
+
+            gameContentEl.querySelectorAll('.elec-option-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    const isCorrect = e.target.dataset.correct === 'true';
+                    const feedbackEl = document.getElementById('feedback');
+                    const bulb = document.getElementById('bulb-icon');
+                    
+                    if(isCorrect) {
+                        feedbackEl.textContent = gameData.feedback.correct;
+                        feedbackEl.className = "h-6 text-center mt-2 font-semibold text-green-600";
+                        bulb.classList.add('lit-bulb');
+                        bulb.style.fill = '#facc15'; // yellow-400
+                    } else {
+                        feedbackEl.textContent = gameData.feedback.incorrect;
+                        feedbackEl.className = "h-6 text-center mt-2 font-semibold text-red-600";
+                        bulb.classList.remove('lit-bulb');
+                        bulb.style.fill = 'none';
+                    }
+                }
+            });
+        }
+
+        function renderElecGame2() {
+            const gameData = content[currentLanguage].gameContent.elecGame2;
+            let currentItemIndex = 0;
+
+            function renderItem() {
+                const item = gameData.items[currentItemIndex];
+                gameContentEl.innerHTML = `
+                    <h3 class="text-xl font-bold mb-2 ${getFontClass()}">${gameData.title}</h3>
+                    <p class="text-gray-600 mb-4 ${getFontClass()}">${gameData.instruction}</p>
+                    <div class="text-center p-6 bg-blue-50 border-2 border-blue-200 rounded-lg mb-4">
+                        <p class="text-2xl font-bold text-blue-800">${item.name}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button data-type="${gameData.buttons[0]}" class="type-btn p-3 bg-green-500 text-white font-bold rounded-lg hover:bg-green-600">${gameData.buttons[0]}</button>
+                        <button data-type="${gameData.buttons[1]}" class="type-btn p-3 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600">${gameData.buttons[1]}</button>
+                    </div>
+                    <p id="feedback" class="h-6 text-center mt-4 font-semibold"></p>
+                `;
+
+                gameContentEl.querySelectorAll('.type-btn').forEach(btn => {
+                    btn.onclick = (e) => {
+                        const selectedType = e.target.dataset.type;
+                        const correctType = item.type === 'Conductor' ? gameData.buttons[0] : gameData.buttons[1];
+                        const feedbackEl = document.getElementById('feedback');
+                        
+                        if(selectedType === correctType) {
+                            feedbackEl.textContent = gameData.feedback.correct;
+                            feedbackEl.className = "h-6 text-center mt-4 font-semibold text-green-600";
+                        } else {
+                            feedbackEl.textContent = gameData.feedback.incorrect;
+                            feedbackEl.className = "h-6 text-center mt-4 font-semibold text-red-600";
+                        }
+
+                        // Move to next item after a delay
+                        setTimeout(() => {
+                            currentItemIndex = (currentItemIndex + 1) % gameData.items.length;
+                            renderItem();
+                        }, 1200);
+                    }
+                });
+            }
+            renderItem();
+        }
+
+        // Initial Load
+        window.onload = () => {
+            setLanguage('en');
+        };
+    </script>
+</body>
+</html>
+
